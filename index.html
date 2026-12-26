@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Poster Studio</title>
+<meta name="claude:search" content="A small portfolio for a student poster designer. It shows sample posters and prices, and has a private log for tracking payments. Bright print-shop style.">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#eef1fb;--ink:#17246b;--card:#fff;--pink:#ff5c8a;--sun:#ffd23f;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10153a;--ink:#e9ecff;--card:#1b2255}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10153a;--ink:#e9ecff;--card:#1b2255}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px}
+body{overflow-x:hidden;background-image:radial-gradient(#8883 1.5px,transparent 2px);background-size:18px 18px}
+h1{font:900 3rem/1 Georgia,serif;margin:16px 0;transform:rotate(-2deg);text-shadow:1px 1px var(--pink),2px 2px var(--pink),3px 3px var(--pink),4px 4px var(--pink),5px 5px var(--pink),6px 6px var(--pink)}
+.stage{height:330px;perspective:900px;display:flex;justify-content:center;align-items:center;touch-action:pan-y;cursor:grab;user-select:none}
+.ring{position:relative;width:170px;height:240px;transform-style:preserve-3d;transition:transform .6s}
+.ring .p{position:absolute;inset:0;backface-visibility:hidden;border:6px solid #fff;box-shadow:0 18px 24px #0005}
+.nav{display:flex;gap:10px}
+@media(prefers-reduced-motion:reduce){.ring{transition:none}}
+h2{margin:32px 0 10px;font-family:Georgia,serif}
+.p{padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#17246b}
+.p b{font:900 1.7rem/1.05 Georgia,serif}
+li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #8886}
+ul{list-style:none;padding:0}
+input,select,button{font:inherit;padding:10px;width:100%;margin-bottom:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:6px}
+button{background:var(--sun);color:#17246b;font-weight:700;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(4px);box-shadow:none}
+li button{width:auto;margin:0;padding:2px 8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Posters that get your shop noticed</h1>
+<p>Student-made posters and social media posts for small local businesses.</p>
+
+<h2>Sample work</h2>
+<p>Swipe to spin. These are concept designs for made-up businesses.</p>
+<div class="stage" id="stage"><div class="ring" id="ring">
+<div class="p" style="background:#ffd23f"><span>Crumb &amp; Co.</span><b>Fresh brownies every Saturday</b><span>Order by Thursday</span></div>
+<div class="p" style="background:#ff8fb0"><span>Bright Steps Tuition</span><b>New batch starts in January</b><span>Classes 6 to 8</span></div>
+<div class="p" style="background:#9fe3d0"><span>Thread House</span><b>Festive collection is here</b><span>Visit this weekend</span></div>
+<div class="p" style="background:#b9a7ff"><span>Chai Corner</span><b>Hot tea, rainy day deal</b><span>4 to 6 pm</span></div>
+<div class="p" style="background:#ffab6b"><span>Little Oven</span><b>Cupcakes for your party</b><span>Order two days ahead</span></div>
+</div></div>
+<div class="nav"><button id="prev">Previous poster</button><button id="next">Next poster</button></div>
+
+<h2>Prices</h2>
+<ul>
+<li><span>One poster</span><b>₹150–300</b></li>
+<li><span>8 posts with captions, monthly</span><b>₹1,000–2,000</b></li>
+</ul>
+<p>To order or pay, message me where you got this link. I’ll confirm the price first and then send my UPI QR.</p>
+
+<h2>Payment log</h2>
+<p>Entries are saved only in this browser. This log records payments; it doesn’t collect money.</p>
+<input id="n" placeholder="Client name" aria-label="Client name">
+<input id="a" type="number" min="1" inputmode="numeric" placeholder="Amount in ₹" aria-label="Amount in rupees">
+<select id="s" aria-label="Status"><option>Pending</option><option>Paid</option></select>
+<button id="add">Add payment</button>
+<p id="msg" role="status"></p>
+<ul id="list"></ul>
+<p><b id="total"></b></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),KEY='payments';
+let items=[];
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))items=d}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){$('msg').textContent='Couldn’t save on this device. Keep a note elsewhere.'}}
+function btn(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
+function draw(){
+  $('list').textContent='';
+  items.forEach((x,i)=>{
+    const li=document.createElement('li'),t=document.createElement('span');
+    t.textContent=x.n+': ₹'+x.a;
+    const box=document.createElement('span');
+    box.append(btn(x.s,()=>{x.s=x.s==='Paid'?'Pending':'Paid';save();draw()}),' ',
+      btn('Delete',e=>{if(e.target.textContent==='Delete'){e.target.textContent='Tap to confirm';return}items.splice(i,1);save();draw()}));
+    li.append(t,box);$('list').append(li);
+  });
+  const sum=s=>items.filter(x=>x.s===s).reduce((t,x)=>t+x.a,0);
+  $('total').textContent='Received ₹'+sum('Paid')+', pending ₹'+sum('Pending');
+}
+const ring=$('ring'),cards=[...ring.children];
+let turn=0,startX=null;
+function spin(d){turn+=d;ring.style.transform='translateZ(-170px) rotateY('+(-72*turn)+'deg)'}
+cards.forEach((c,i)=>c.style.transform='rotateY('+72*i+'deg) translateZ(170px)');
+spin(0);
+$('prev').onclick=()=>spin(-1);
+$('next').onclick=()=>spin(1);
+$('stage').onpointerdown=e=>startX=e.clientX;
+onpointerup=e=>{if(startX!==null&&Math.abs(e.clientX-startX)>30)spin(e.clientX<startX?1:-1);startX=null};
+onpointercancel=()=>startX=null;
+$('add').onclick=()=>{
+  const n=$('n').value.trim(),a=Number($('a').value);
+  if(!n||!(a>0)){$('msg').textContent='Enter a client name and an amount above 0.';return}
+  $('msg').textContent='';
+  items.push({n,a,s:$('s').value});save();draw();
+  $('n').value=$('a').value='';
+};
+draw();
+</script>
+</body>
+</html>
